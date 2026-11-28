@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AES-256 CTR_DRBG OTP Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: #e5e7eb;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #34d399;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aab4c5;
+            margin-bottom: 30px;
+        }
+
+        .main-card {
+            background: #172235;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .otp {
+            color: #34d399;
+            font-size: 45px;
+            font-weight: bold;
+            letter-spacing: 10px;
+            margin: 25px 0;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #047857;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #status {
+            color: #fbbf24;
+            margin-top: 15px;
+        }
+
+        .section-title {
+            margin-top: 35px;
+            color: #34d399;
+        }
+
+        .step {
+            background: #172235;
+            border: 1px solid #334155;
+            border-left: 5px solid #10b981;
+            border-radius: 10px;
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .step h3 {
+            color: #34d399;
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .explanation {
+            color: #d1d5db;
+            line-height: 1.7;
+        }
+
+        .details-title {
+            color: #fbbf24;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        .details {
+            background: #0b1220;
+            color: #cbd5e1;
+            border-radius: 7px;
+            padding: 15px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AES-256 CTR_DRBG OTP Generator</h1>
+
+    <p class="subtitle">
+        Six-Digit Numeric OTP Generation Using NIST SP 800-90A
+    </p>
+
+    <div class="main-card">
+
+        <h2>Generated One-Time Password</h2>
+
+        <div class="otp" id="otp">------</div>
+
+        <button id="generateButton" onclick="generateOTP()">
+            Generate OTP
+        </button>
+
+        <p id="status">Click the button to generate an OTP.</p>
+
+    </div>
+
+    <h2 class="section-title">OTP Generation Process</h2>
+
+    <div id="results"></div>
+
+    <p class="footer">
+        Educational demonstration of AES-256 CTR_DRBG.
+    </p>
+
+</div>
+
+<script>
+
+async function generateOTP() {
+
+    const button = document.getElementById("generateButton");
+    const otpDisplay = document.getElementById("otp");
+    const results = document.getElementById("results");
+    const status = document.getElementById("status");
+
+    button.disabled = true;
+    otpDisplay.textContent = "------";
+    results.innerHTML = "";
+    status.textContent = "Generating OTP...";
+
+    try {
+
+        const response = await fetch("/generate");
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        const data = await response.json();
+
+        // Display final OTP
+        otpDisplay.textContent = data.otp;
+        status.textContent = "OTP generated successfully!";
+
+        // Display all eight steps
+        data.steps.forEach((step, index) => {
+
+            const card = document.createElement("div");
+            card.className = "step";
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                "STEP " + (index + 1) + ": " + step.title;
+
+            const explanation = document.createElement("p");
+            explanation.className = "explanation";
+            explanation.textContent = step.explanation;
+
+            const detailsTitle = document.createElement("p");
+            detailsTitle.className = "details-title";
+            detailsTitle.textContent = "TECHNICAL DETAILS";
+
+            const details = document.createElement("div");
+            details.className = "details";
+            details.textContent = step.details.join("\n");
+
+            card.appendChild(heading);
+            card.appendChild(explanation);
+            card.appendChild(detailsTitle);
+            card.appendChild(details);
+
+            results.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        status.textContent =
+            "Error generating OTP. Please check the Flask server.";
+
+        console.error(error);
+
+    }
+
+    button.disabled = false;
+}
+
+</script>
+
+</body>
+</html>
